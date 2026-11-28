@@ -1,0 +1,45 @@
+# Dependency updates. Dependabot instead of Renovate, because Renovate is not
+# installed for this account. New versions wait 3 days: compromised releases are
+# usually spotted and pulled within that time.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /pi
+    schedule:
+      interval: weekly
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    groups:
+      backend-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /firmware
+    schedule:
+      interval: weekly
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
