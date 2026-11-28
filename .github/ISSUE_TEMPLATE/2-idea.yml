@@ -1,0 +1,30 @@
+name: Suggest an idea
+description: A new feature or an improvement for Riftsort.
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing?
+      description: Describe the situation, not the solution right away.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could it look or work? Sketches are welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fit
+    attributes:
+      label: Does it fit the project?
+      description: Riftsort is a local machine for our own collection, see docs/project-plan.md.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried instead?

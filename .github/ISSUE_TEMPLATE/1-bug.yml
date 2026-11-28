@@ -1,0 +1,69 @@
+name: Report a bug
+description: Something in Riftsort (web UI, Pi, firmware) does not work as it should.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Screenshots with demo data only, not with a real
+        collection. **Please do not report security vulnerabilities here**, report
+        them privately as described in SECURITY.md.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Web UI
+        - Pi backend (cycle, camera, recognition, database)
+        - Firmware (ESP32-S3)
+        - Mechanics or wiring
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Short and specific. Paste error messages and ESP replies (e.g. `ERR POS_ERROR`) as text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      placeholder: e.g. HOME, then ROTATE 3 in manual mode, emergency stop pressed …
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the bottom of the web UI.
+      placeholder: e.g. 0.1.1
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. phone, Firefox
+
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Quick check
+      options:
+        - label: I searched for an existing issue about the same bug.
+          required: true
+        - label: This is not a security vulnerability (otherwise please report it privately).
+          required: true

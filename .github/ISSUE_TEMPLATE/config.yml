@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/LODLXD/riftsort-showcase/security/advisories/new
+    about: Please do not open a public issue, report it privately. Details in SECURITY.md.
+  - name: Project plan and scope
+    url: https://github.com/LODLXD/riftsort-showcase/blob/main/docs/project-plan.md
+    about: What Riftsort is meant to do, and what not, before you suggest an idea.
