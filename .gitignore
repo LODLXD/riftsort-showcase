@@ -1,0 +1,33 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pio/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Data (database, backups, camera images of the cards)
+data/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Logs and system files
+*.log
+.DS_Store
+.vscode/
