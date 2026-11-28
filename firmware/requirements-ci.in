@@ -1,0 +1,3 @@
+# Tool to build and test the firmware in CI.
+# Regenerate the lock: see the header of requirements-ci.txt
+platformio==6.2.0

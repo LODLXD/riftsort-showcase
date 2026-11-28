@@ -1,0 +1,31 @@
+# Project metadata for the Pi backend.
+#
+# Deliberately without [build-system]: the backend is not installed as a package,
+# it runs straight from src/ (PYTHONPATH=src). That avoids a build step whose
+# tools (setuptools or similar) could not be verified by hash.
+# The pinned dependencies with hashes live in requirements*.txt.
+[project]
+name = "riftsort"
+# Keep in sync with src/riftsort/__init__.py and frontend/package.json (a test checks this)
+version = "0.1.1"
+description = "Sorting machine for Riftbound trading cards: Pi backend"
+license = "MIT"
+# Raspberry Pi OS Bookworm ships Python 3.11
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.165.0",
+  "uvicorn>=0.54.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2.0",
+  "httpx2>=2.16.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+# Treat deprecations as errors right away, not only at the next major update
+filterwarnings = ["error"]
