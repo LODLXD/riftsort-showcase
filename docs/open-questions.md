@@ -8,9 +8,9 @@ Whatever is open here is **not guessed** in the code. Places that depend on it a
 |---|---|---|---|
 | 1 | What exactly do DC1 and DC2 do (feed, eject, singulation)? | `firmware/src/motion.*`, wiring | milestone 3 |
 | 2 | Where is the light barrier, and should it detect double feeds or an empty hopper? | `firmware/src/sensors.*`, error codes | milestone 3 |
-| 3 | Incremental or absolute encoder (e.g. AS5600)? How many bins does the turntable have? | `POS_ERROR`, `ROTATE <n>`, table `bins` | milestone 2/3 |
-| 4 | Where does the card list (set, collector number, name) come from? Check the source and its terms of use | table `cards`, import | milestone 4 |
-| 5 | Which criteria to sort by (set, rarity, domain, type, duplicates)? | `sorting.py`, table `sort_rules` | milestone 5 |
+| 3 | Incremental or absolute encoder (e.g. AS5600)? The turntable is planned with 20 bins, probably including the two special bins | `POS_ERROR`, `ROTATE <n>`, table `bins` | milestone 2/3 |
+| 4 | Card list, prices and images: the sources are settled (see the README), their terms of use still have to be checked before anything is redistributed | table `cards`, import | milestone 4 |
+| 5 | Should different versions of the same card share a bin? The sorting criteria themselves are settled: one rule per bin | `sorting.py`, table `sort_rules` | milestone 5 |
 | 6 | Are `PING`, `STATUS`, `STOP`, `RESET` allowed in every state (see [protocol.md](protocol.md))? | firmware state machine | milestone 2 |
 | 7 | Axes and units for `JOG`, timeouts, tolerance for `POS_ERROR` | protocol | milestone 2 |
 | 8 | How does a card get into the error bin on `DOUBLE_FEED`? | `cycle.py`, mechanics | milestone 5 |

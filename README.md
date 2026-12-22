@@ -12,11 +12,16 @@
 **Riftsort** is a home-built sorting machine for Riftbound trading cards, made by Aaron and Noah for our own collection. A Raspberry Pi photographs each card, reads its collector number and tells an ESP32-S3 which bin to turn to; every sorted card ends up in a local collection database. Everything runs locally on the Wi-Fi network, without cloud or tracking, operated from the browser and with real buttons on the machine.
 
 > [!NOTE]
-> **Status: milestone 1 (scaffold).** So far the web UI only shows whether the Pi is reachable. Control, camera and collection follow, see [Milestones](#milestones). Screenshots with demo data come with milestone 7.
+> **Status (2026-12-22): the web UI and the card recognition run on a real Raspberry Pi 3, the mechanics are not built yet.** The camera reads single cards at the press of a button; the automatic run is still simulated. See [What It Looks Like](#what-it-looks-like) and [Milestones](#milestones).
+>
+> This page shows the current state of the project (0.3.0). The code in this repository is still the scaffold (0.1.1); the newer code is not part of it.
 
 ## Contents
 
 - [How It Works](#how-it-works)
+- [What It Looks Like](#what-it-looks-like)
+- [Reading a Card](#reading-a-card)
+- [Where the Data Comes From](#where-the-data-comes-from)
 - [Milestones](#milestones)
 - [Architecture](#architecture)
 - [Security and Privacy](#security-and-privacy)
@@ -47,17 +52,54 @@ flowchart LR
 
 The full cycle including special cases is in [docs/cycle.md](docs/cycle.md).
 
+## What It Looks Like
+
+The UI is in German, because the machine is operated by German speakers. The cards, artwork, prices and figures in these five screenshots are made up and the machine is simulated.
+
+![Main page during a run: feeder, recognised card with target bin and price, turntable with 20 bins](docs/screenshots/main.webp)
+
+| All cards with search and filters | Statistics |
+|---|---|
+| ![Card page with images, prices and filters](docs/screenshots/cards.webp) | ![Statistics: key figures, cards per minute, cards per bin](docs/screenshots/statistics.webp) |
+| **Sorting rules per bin** | **On the phone** |
+| ![Settings with one rule for each bin](docs/screenshots/bins.webp) | <img src="docs/screenshots/phone.webp" alt="Main page on the phone" width="260"> |
+
+- **Sorting rules:** each normal bin gets its own rule: identical cards together, hand-picked cards, or price, set, rarity, domain and type. When a bin is full, the run pauses.
+- **Card page:** every card with image, price and how many we own. The search forgives typos.
+- **Collection:** export as Excel or CSV.
+
+## Reading a Card
+
+This one is real: an old USB webcam (640 x 480) on the Pi, focused by hand. The left side shows the whole picture, the right side the magnifier on the collector number. The Pi reads exactly this area.
+
+![Camera setup: webcam picture with the magnifier on the number SFD 008/221](docs/screenshots/camera.png)
+
+The Pi crops the line of text in five slightly different ways and lets [Tesseract](https://github.com/tesseract-ocr/tesseract) read all of them. A card only counts as recognised if a clear majority of the readings agree and the number matches exactly one card in the card list. Everything else goes to the "unknown" bin, because an unknown card is better than one in the wrong bin.
+
+Measured so far on 224 recreated pictures of 112 cards plus one real photo: 197 read correctly, 28 "unknown", none wrong. All of these pictures were also used for tuning; the first pass over 110 pictures it had not seen before gave 83 correct, 27 "unknown" and none wrong. A stack of real cards has not been tested yet. A photo plus reading takes about 6 seconds on the Pi 3, estimated from separate measurements (photo a good 3 seconds, reading 2.5) with a power supply that is too weak, so at half the clock speed.
+
+## Where the Data Comes From
+
+| What | Source | How often |
+|---|---|---|
+| Card list (set, number, name, rarity) | community list [riftbound-cards](https://github.com/LouisCourrian/riftbound-cards), unofficial | once a week |
+| Prices | price guide and product list from [Cardmarket](https://www.cardmarket.com/) | once a week |
+| Card images | the publisher's image server, scaled down | once per card |
+| Collector number | our own camera, read on the Pi | per card |
+
+The Pi downloads all of this itself and keeps it in its local database. None of it is in this repository: tests and UI screenshots use made-up cards, and the camera picture shows the corner of one of our own cards. The terms of use of these sources still have to be checked, see [open question 4](docs/open-questions.md).
+
 ## Milestones
 
 | No. | Content | Status |
 |---|---|---|
 | 1 | Scaffold: backend, web UI, firmware, CI for all three parts | ✅ done |
-| 2 | ESP protocol without hardware, simulated ESP for tests | open |
-| 3 | Manual mode: JOG, HOME, STATUS, live sensors, first motors | open |
-| 4 | Camera and recognition | open |
-| 5 | Automatic cycle with special bins, pause, emergency stop | open |
-| 6 | Collection and statistics, CSV export | open |
-| 7 | Operation: systemd, backup timer, login, demo data, screenshots | open |
+| 2 | ESP protocol without hardware, simulated ESP for tests | 🟡 Pi side, simulated ESP and firmware state machine done, real hardware open |
+| 3 | Manual mode: JOG, HOME, STATUS, live sensors, first motors | 🟡 UI done (simulation), real motors open |
+| 4 | Camera and recognition | 🟡 camera setup and reading single cards done, not yet part of the run |
+| 5 | Automatic cycle with special bins, pause, emergency stop | 🟡 UI and simulated run done, real cycle open |
+| 6 | Collection and statistics, Excel and CSV export | 🟡 real cards and prices, scans are still simulated |
+| 7 | Operation: systemd, backup timer, login, demo data, screenshots | 🟡 done and installed on a Pi 3, long-term use open |
 
 The whole plan: [docs/project-plan.md](docs/project-plan.md).
 
@@ -124,6 +166,8 @@ Writes `data/backups/riftsort-YYYY-MM-DD.sqlite` using `VACUUM INTO`. That gives
 Restore: stop the service, copy the backup file to `DB_PATH`, delete the old `-wal` and `-shm` files next to it, start the service.
 
 ## Development
+
+This section and the ones below describe the code in this repository (0.1.1).
 
 Requirements: Python 3.11 or newer, Node 22.12 or newer, [PlatformIO](https://platformio.org/) for the firmware.
 
@@ -205,11 +249,12 @@ Errors always come as `{ "error": "…" }` with a German message.
 
 ## Limitations and Open Questions
 
-- No control, camera or collection yet (see milestones).
-- No login yet, so only reachable locally.
+- The mechanics are not built yet: no real motors, sensors or automatic run (see milestones).
+- Reading a card needs a USB webcam for now; the camera module comes later.
+- The code in this repository is the scaffold: no control, camera, collection or login yet, so it is only reachable locally.
 - Mechanics, sensors and sorting criteria are partly still open: [docs/open-questions.md](docs/open-questions.md).
-- The card list comes from a source that is still to be settled. No third-party card data or images go into the repository before their terms of use have been checked.
-- The firmware so far only answers `PING`; motors and sensors follow from milestone 3.
+- No third-party card data or images go into the repository before their terms of use have been checked.
+- The firmware in this repository so far only answers `PING`; motors and sensors follow from milestone 3.
 
 ## How This Was Built
 
